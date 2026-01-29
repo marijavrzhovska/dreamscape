@@ -1,0 +1,26 @@
+### Backend – Spring Boot ###
+DreamScape_backend-main/src/main/resources/application.properties
+DreamScape_backend-main/src/main/resources/application-prod.properties
+
+### Allow example config ###
+!backend/src/main/resources/application-example.properties
+
+### Maven ###
+target/
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+### IntelliJ ###
+.idea
+*.iml
+*.ipr
+*.iws
+
+### VS Code ###
+.vscode/
+
+### Node / Frontend ###
+node_modules/
+dist/
+build/
+.env
