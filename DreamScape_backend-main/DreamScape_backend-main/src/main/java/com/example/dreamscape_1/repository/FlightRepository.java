@@ -50,6 +50,10 @@ public interface FlightRepository extends JpaRepository<Flight, Long> {
             "AND f.liveLatitude IS NOT NULL AND f.liveLongitude IS NOT NULL")
     List<Flight> findActiveFlights();
 
+    @Query("SELECT f FROM Flight f WHERE f.flightIata = :flightIata AND f.flightDate = :date")
+    Optional<Flight> findByFlightIataAndDate(@Param("flightIata") String flightIata,
+                                             @Param("date") LocalDate date);
+
     @Query("SELECT f FROM Flight f WHERE f.departureScheduled >= :now " +
             "AND f.departureScheduled <= :endTime " +
             "AND f.flightStatus = 'SCHEDULED'")

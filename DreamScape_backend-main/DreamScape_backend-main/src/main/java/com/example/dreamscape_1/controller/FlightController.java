@@ -144,6 +144,24 @@ public class FlightController {
         List<FlightResponseDto> flights = flightService.getCheapestFlights(departureIata, arrivalIata, limit);
         return ResponseEntity.ok(flights);
     }
+    // ne mozhe da se koristi poradi free plan na aviationstack **********************************************
+    @PostMapping("/sync-single")
+    @Operation(summary = "Sync single flight from API", description = "Fetch and sync a single flight by IATA code and date")
+    public ResponseEntity<FlightResponseDto> syncSingleFlight(
+            @RequestParam String flightIata,
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate flightDate
+    ) {
+        logger.info("Syncing single flight: {} on {}", flightIata, flightDate);
+
+        FlightResponseDto flight = flightService.syncSingleFlight(flightIata, flightDate);
+
+        if (flight == null) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body(null);
+        }
+
+        return ResponseEntity.ok(flight);
+    }
 
     /**
      * Избриши стари летови

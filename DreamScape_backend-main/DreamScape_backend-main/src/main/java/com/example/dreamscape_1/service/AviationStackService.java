@@ -31,6 +31,24 @@ public class AviationStackService {
         this.restTemplate = restTemplate;
     }
 
+    public AviationStackFlightResponse getFlightByIataAndDate(String flightIata, LocalDate flightDate) {
+        String url = UriComponentsBuilder.fromHttpUrl(BASE_URL + "/flights")
+                .queryParam("access_key", apiKey)
+                .queryParam("flight_iata", flightIata)
+                .queryParam("flight_date", flightDate.toString())
+                .queryParam("limit", 1)
+                .toUriString();
+
+        logger.info("Fetching flight {} on {}", flightIata, flightDate);
+
+        try {
+            return restTemplate.getForObject(url, AviationStackFlightResponse.class);
+        } catch (Exception e) {
+            logger.error("Error fetching flight {} on {}: {}", flightIata, flightDate, e.getMessage());
+            throw new RuntimeException("Failed to fetch flight by IATA and date", e);
+        }
+    }
+
     public AviationStackFlightResponse getFlights(Integer limit, Integer offset) {
         String url = UriComponentsBuilder.fromHttpUrl(BASE_URL + "/flights")
                 .queryParam("access_key", apiKey)

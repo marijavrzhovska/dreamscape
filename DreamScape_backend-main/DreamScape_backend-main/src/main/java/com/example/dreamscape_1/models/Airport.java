@@ -11,13 +11,13 @@ public class Airport {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(unique = true, nullable = false, length = 3)
+    @Column(unique = true, nullable = true, length = 3)
     private String iataCode;
 
     @Column(unique = true, length = 4)
     private String icaoCode;
 
-    @Column(nullable = false)
+    @Column(nullable = true)
     private String name;
 
     private String city;

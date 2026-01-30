@@ -205,4 +205,69 @@ public class FlightMapper {
             }
         }
     }
+    public void updateEntity(Flight existing, FlightDataDto dto, Airline airline, Airport departureAirport, Airport arrivalAirport) {
+        if (dto.getFlight() != null) {
+            if (dto.getFlight().getNumber() != null) existing.setFlightNumber(dto.getFlight().getNumber());
+            if (dto.getFlight().getIata() != null) existing.setFlightIata(dto.getFlight().getIata());
+            if (dto.getFlight().getIcao() != null) existing.setFlightIcao(dto.getFlight().getIcao());
+        }
+
+        if (dto.getFlightDate() != null) existing.setFlightDate(parseDate(dto.getFlightDate()));
+        if (dto.getFlightStatus() != null) existing.setFlightStatus(FlightStatus.fromApiString(dto.getFlightStatus()));
+
+        if (airline != null) existing.setAirline(airline);
+        if (departureAirport != null) existing.setDepartureAirport(departureAirport);
+        if (arrivalAirport != null) existing.setArrivalAirport(arrivalAirport);
+
+        if (dto.getDeparture() != null) {
+            DepartureDto dep = dto.getDeparture();
+            if (dep.getTimezone() != null) existing.setDepartureTimezone(dep.getTimezone());
+            if (dep.getTerminal() != null) existing.setDepartureTerminal(dep.getTerminal());
+            if (dep.getGate() != null) existing.setDepartureGate(dep.getGate());
+            if (dep.getDelay() != null) existing.setDepartureDelay(dep.getDelay());
+            existing.setDepartureScheduled(parseDateTime(dep.getScheduled()));
+            existing.setDepartureEstimated(parseDateTime(dep.getEstimated()));
+            existing.setDepartureActual(parseDateTime(dep.getActual()));
+            existing.setDepartureEstimatedRunway(parseDateTime(dep.getEstimatedRunway()));
+            existing.setDepartureActualRunway(parseDateTime(dep.getActualRunway()));
+        }
+
+        if (dto.getArrival() != null) {
+            ArrivalDto arr = dto.getArrival();
+            if (arr.getTimezone() != null) existing.setArrivalTimezone(arr.getTimezone());
+            if (arr.getTerminal() != null) existing.setArrivalTerminal(arr.getTerminal());
+            if (arr.getGate() != null) existing.setArrivalGate(arr.getGate());
+            if (arr.getBaggage() != null) existing.setArrivalBaggage(arr.getBaggage());
+            if (arr.getDelay() != null) existing.setArrivalDelay(arr.getDelay());
+            existing.setArrivalScheduled(parseDateTime(arr.getScheduled()));
+            existing.setArrivalEstimated(parseDateTime(arr.getEstimated()));
+            existing.setArrivalActual(parseDateTime(arr.getActual()));
+            existing.setArrivalEstimatedRunway(parseDateTime(arr.getEstimatedRunway()));
+            existing.setArrivalActualRunway(parseDateTime(arr.getActualRunway()));
+        }
+
+        if (dto.getAircraft() != null) {
+            AircraftDto aircraft = dto.getAircraft();
+            if (aircraft.getRegistration() != null) existing.setAircraftRegistration(aircraft.getRegistration());
+            if (aircraft.getIata() != null) existing.setAircraftIata(aircraft.getIata());
+            if (aircraft.getIcao() != null) existing.setAircraftIcao(aircraft.getIcao());
+            if (aircraft.getIcao24() != null) existing.setAircraftIcao24(aircraft.getIcao24());
+        }
+
+        if (dto.getLive() != null) {
+            LiveDto live = dto.getLive();
+            existing.setLiveUpdated(parseDateTime(live.getUpdated()));
+            existing.setLiveLatitude(live.getLatitude());
+            existing.setLiveLongitude(live.getLongitude());
+            existing.setLiveAltitude(live.getAltitude());
+            existing.setLiveDirection(live.getDirection());
+            existing.setLiveSpeedHorizontal(live.getSpeedHorizontal());
+            existing.setLiveSpeedVertical(live.getSpeedVertical());
+            existing.setLiveIsGround(live.getIsGround());
+        }
+
+        existing.setBasePrice(generateBasePrice(existing));
+        existing.setAvailableSeats(generateAvailableSeats());
+        existing.setLastSyncedAt(LocalDateTime.now());
+    }
 }

@@ -1,5 +1,6 @@
 package com.example.dreamscape_1.service;
 
+import com.example.dreamscape_1.dto.AirportInfo;
 import com.example.dreamscape_1.dto.aviationstack.AviationStackFlightResponse;
 import com.example.dreamscape_1.dto.aviationstack.FlightDataDto;
 import com.example.dreamscape_1.dto.request.FlightSearchRequestDto;
@@ -30,6 +31,9 @@ import java.util.stream.Collectors;
 @Service
 public class FlightService {
 
+    @Autowired
+    private AirportInfoService airportInfoService;
+    private AviationStackAirportService  aviationStackAirportService;
     private static final Logger logger = LoggerFactory.getLogger(FlightService.class);
 
     @Autowired
@@ -52,6 +56,42 @@ public class FlightService {
 
     @Autowired
     private AirlineMapper airlineMapper;
+    // ne mozhe da se koristi poradi free plan na aviationstack ****************************************************
+    @Transactional
+    public FlightResponseDto syncSingleFlight(String flightIata, LocalDate flightDate) {
+        logger.info("Syncing single flight from API: {} on {}", flightIata, flightDate);
+
+        if (flightIata == null || flightIata.isEmpty() || flightDate == null) {
+            logger.warn("Invalid flight IATA or date, skipping sync");
+            return null;
+        }
+
+        AviationStackFlightResponse apiResponse;
+        try {
+            apiResponse = aviationStackService.getFlightByIataAndDate(flightIata, flightDate);
+        } catch (Exception e) {
+            logger.error("Error fetching flight {} from API: {}", flightIata, e.getMessage(), e);
+            return null;
+        }
+
+        if (apiResponse == null || apiResponse.getData() == null || apiResponse.getData().isEmpty()) {
+            logger.warn("No flight data found for {} on {}", flightIata, flightDate);
+            return null;
+        }
+
+        FlightDataDto flightData = apiResponse.getData().get(0);
+
+        try {
+            Flight flight = processFlightData(flightData);
+            if (flight != null) {
+                return flightMapper.toResponseDto(flight);
+            }
+        } catch (Exception e) {
+            logger.error("Error processing flight {}: {}", flightIata, e.getMessage(), e);
+        }
+
+        return null;
+    }
 
     @Transactional
     public List<Flight> syncFlightsFromAPI(String depIata, String arrIata, LocalDate flightDate, Integer limit) {
@@ -118,11 +158,6 @@ public class FlightService {
             return null;
         }
 
-        if (flightRepository.existsByFlightIataAndDate(flightIata, flightDate)) {
-            logger.debug("Flight {} on {} already exists, skipping", flightIata, flightDate);
-            return null;
-        }
-
         try {
             Airline airline = findOrCreateAirline(flightData.getAirline());
             if (airline == null) {
@@ -145,17 +180,27 @@ public class FlightService {
                 logger.warn("Could not create arrival airport for flight {}, skipping", flightIata);
                 return null;
             }
-            Flight flight = flightMapper.toEntity(flightData, airline, departureAirport, arrivalAirport);
 
-            Flight savedFlight = flightRepository.save(flight);
-            logger.info("Successfully saved flight: {}", flightIata);
-            return savedFlight;
+            Optional<Flight> existingOpt = flightRepository.findByFlightIataAndDate(flightIata, flightDate);
+            Flight flight;
+
+            if (existingOpt.isPresent()) {
+                flight = existingOpt.get();
+                flightMapper.updateEntity(flight, flightData, airline, departureAirport, arrivalAirport);
+                logger.info("Updating existing flight: {}", flightIata);
+            } else {
+                flight = flightMapper.toEntity(flightData, airline, departureAirport, arrivalAirport);
+                logger.info("Creating new flight: {}", flightIata);
+            }
+
+            return flightRepository.save(flight);
 
         } catch (Exception e) {
             logger.error("Error processing flight {}: {}", flightIata, e.getMessage(), e);
             throw e;
         }
     }
+
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     private Airline findOrCreateAirline(com.example.dreamscape_1.dto.aviationstack.AirlineDto airlineDto) {
@@ -181,7 +226,6 @@ public class FlightService {
             return null;
         }
     }
-
     @Transactional(propagation = Propagation.REQUIRES_NEW)
     private Airport findOrCreateAirport(Airport airport) {
         if (airport == null || airport.getIataCode() == null || airport.getIataCode().isEmpty()) {
@@ -190,20 +234,34 @@ public class FlightService {
         }
 
         try {
-            Optional<Airport> existing = airportRepository.findByIataCode(airport.getIataCode());
+            Optional<AirportInfo> infoOpt = airportInfoService.findByIata(airport.getIataCode());
 
-            if (existing.isPresent()) {
-                Airport existingAirport = existing.get();
+            if (infoOpt.isEmpty()) {
+                infoOpt = aviationStackAirportService.getAirportByIata(airport.getIataCode());
+            }
+
+            infoOpt.ifPresent(info -> {
+                airport.setCity(info.getCity());
+                airport.setCountry(info.getCountry());
+                airport.setTimezone(info.getTimezone());
+            });
+
+            Optional<Airport> existingOpt = airportRepository.findByIataCode(airport.getIataCode());
+
+            if (existingOpt.isPresent()) {
+                Airport existingAirport = existingOpt.get();
                 airportMapper.updateEntity(existingAirport, airport);
                 return airportRepository.save(existingAirport);
             } else {
                 return airportRepository.save(airport);
             }
+
         } catch (Exception e) {
-            logger.error("Error finding/creating airport {}: {}", airport.getIataCode(), e.getMessage());
+            logger.error("Error finding/creating airport {}: {}", airport.getIataCode(), e.getMessage(), e);
             return null;
         }
     }
+
 
     @Transactional(readOnly = true)
     public List<FlightResponseDto> searchFlights(FlightSearchRequestDto searchRequest) {
@@ -282,7 +340,7 @@ public class FlightService {
                 .map(flightMapper::toResponseDto)
                 .collect(Collectors.toList());
     }
-    
+
     @Transactional
     public void deleteOldFlights(LocalDate beforeDate) {
         logger.info("Deleting flights older than {}", beforeDate);
