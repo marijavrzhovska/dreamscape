@@ -4,6 +4,7 @@ import com.example.dreamscape_1.models.FlightStatus;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.Data;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
@@ -56,7 +57,7 @@ public class FlightResponseDto {
 
     private String aircraftType;
 
-    private Float basePrice;
+    private BigDecimal basePrice;
     private Integer availableSeats;
 
     private Integer durationMinutes;

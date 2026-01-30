@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonFormat;
 import jakarta.persistence.*;
 import lombok.Data;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
@@ -45,10 +46,10 @@ public class Booking {
     @Column(nullable = false)
     private Integer childCount = 0;
 
-    private Float flightPrice;
-    private Float hotelPrice;
-    private Float taxiPrice;
-    private Float totalPrice;
+    private BigDecimal flightPrice;
+    private BigDecimal hotelPrice;
+    private BigDecimal taxiPrice;
+    private BigDecimal totalPrice;
 
     private String contactEmail;
     private String contactPhone;
@@ -76,18 +77,19 @@ public class Booking {
     }
 
     public void calculateTotalPrice() {
-        this.totalPrice = 0f;
+        this.totalPrice = BigDecimal.ZERO;
 
         if (this.flightPrice != null) {
-            this.totalPrice += this.flightPrice;
+            this.totalPrice = this.totalPrice.add(this.flightPrice);
         }
 
         if (this.hotelPrice != null && this.hotelNights != null) {
-            this.totalPrice += (this.hotelPrice * this.hotelNights);
+            BigDecimal totalHotelPrice = this.hotelPrice.multiply(BigDecimal.valueOf(this.hotelNights));
+            this.totalPrice = this.totalPrice.add(totalHotelPrice);
         }
 
         if (this.taxiPrice != null) {
-            this.totalPrice += this.taxiPrice;
+            this.totalPrice = this.totalPrice.add(this.taxiPrice);
         }
     }
 }

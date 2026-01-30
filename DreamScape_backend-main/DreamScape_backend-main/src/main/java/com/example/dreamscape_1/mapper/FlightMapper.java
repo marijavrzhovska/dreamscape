@@ -5,16 +5,19 @@ import com.example.dreamscape_1.dto.response.FlightResponseDto;
 import com.example.dreamscape_1.models.*;
 import org.springframework.stereotype.Component;
 
+import java.math.BigDecimal;
 import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
+import java.util.Random;
 
 @Component
 public class FlightMapper {
 
     private static final DateTimeFormatter ISO_FORMATTER = DateTimeFormatter.ISO_DATE_TIME;
+    private static final Random random = new Random();
 
     public Flight toEntity(FlightDataDto dto, Airline airline, Airport departureAirport, Airport arrivalAirport) {
         if (dto == null) {
@@ -84,10 +87,39 @@ public class FlightMapper {
             flight.setLiveIsGround(live.getIsGround());
         }
 
+        flight.setBasePrice(generateBasePrice(flight));
+        flight.setAvailableSeats(generateAvailableSeats());
+
         flight.setApiSource("aviationstack");
         flight.setLastSyncedAt(LocalDateTime.now());
 
         return flight;
+    }
+
+    private BigDecimal generateBasePrice(Flight flight) {
+
+        BigDecimal basePrice = BigDecimal.valueOf(150.00);
+
+        if (flight.getDepartureScheduled() != null && flight.getArrivalScheduled() != null) {
+            Duration duration = Duration.between(flight.getDepartureScheduled(), flight.getArrivalScheduled());
+            long hours = duration.toHours();
+
+            if (hours < 2) {
+                basePrice = BigDecimal.valueOf(80 + random.nextInt(40));
+            } else if (hours < 4) {
+                basePrice = BigDecimal.valueOf(120 + random.nextInt(80));
+            } else if (hours < 8) {
+                basePrice = BigDecimal.valueOf(200 + random.nextInt(150));
+            } else {
+                basePrice = BigDecimal.valueOf(350 + random.nextInt(250));
+            }
+        }
+
+        return basePrice;
+    }
+
+    private Integer generateAvailableSeats() {
+        return 50 + random.nextInt(151);
     }
 
     public FlightResponseDto toResponseDto(Flight flight) {

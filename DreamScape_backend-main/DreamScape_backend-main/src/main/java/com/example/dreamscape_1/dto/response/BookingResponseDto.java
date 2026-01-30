@@ -4,6 +4,7 @@ import com.example.dreamscape_1.models.BookingStatus;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.Data;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Data
@@ -18,7 +19,7 @@ public class BookingResponseDto {
     private FlightResponseDto flight;
 
     private String hotelName;
-    private Float hotelPricePerNight;
+    private BigDecimal hotelPricePerNight;
     private Integer hotelNights;
 
     private String taxiProvider;
@@ -29,10 +30,10 @@ public class BookingResponseDto {
     private Integer childCount;
     private Integer totalPassengers;
 
-    private Float flightPrice;
-    private Float hotelPrice;
-    private Float taxiPrice;
-    private Float totalPrice;
+    private BigDecimal flightPrice;
+    private BigDecimal hotelPrice;
+    private BigDecimal taxiPrice;
+    private BigDecimal totalPrice;
 
     private String contactEmail;
     private String contactPhone;

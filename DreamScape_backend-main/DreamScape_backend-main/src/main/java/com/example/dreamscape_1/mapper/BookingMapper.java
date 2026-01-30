@@ -6,6 +6,7 @@ import com.example.dreamscape_1.models.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
+import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 @Component
@@ -101,31 +102,33 @@ public class BookingMapper {
     }
 
     private void calculatePrices(Booking booking) {
-        float totalPrice = 0f;
+        int totalPassengers = booking.getSeniorCount() + booking.getAdultCount() + booking.getChildCount();
 
         if (booking.getFlight() != null && booking.getFlight().getBasePrice() != null) {
-            int totalPassengers =
-                    (booking.getSeniorCount() != null ? booking.getSeniorCount() : 0) +
-                            (booking.getAdultCount() != null ? booking.getAdultCount() : 0) +
-                            (booking.getChildCount() != null ? booking.getChildCount() : 0);
-
-            float flightPrice = booking.getFlight().getBasePrice() * totalPassengers;
+            BigDecimal basePrice = booking.getFlight().getBasePrice();
+            BigDecimal flightPrice = basePrice.multiply(BigDecimal.valueOf(totalPassengers));
             booking.setFlightPrice(flightPrice);
-            totalPrice += flightPrice;
+        } else {
+            booking.setFlightPrice(BigDecimal.ZERO);
         }
 
-        if (booking.getHotel() != null && booking.getHotelNights() != null) {
-            float hotelPrice = booking.getHotel().getPricePerNight() * booking.getHotelNights();
+        if (booking.getHotel() != null && booking.getHotelNights() != null && booking.getHotelNights() > 0) {
+            BigDecimal hotelPricePerNight = booking.getHotel().getPricePerNight();
+            BigDecimal hotelPrice = hotelPricePerNight.multiply(BigDecimal.valueOf(booking.getHotelNights()));
             booking.setHotelPrice(hotelPrice);
-            totalPrice += hotelPrice;
+        } else {
+            booking.setHotelPrice(BigDecimal.ZERO);
         }
 
         if (booking.getTaxi() != null) {
-            float taxiPrice = booking.getTaxi().getPrice();
-            booking.setTaxiPrice(taxiPrice);
-            totalPrice += taxiPrice;
+            booking.setTaxiPrice(booking.getTaxi().getPrice());
+        } else {
+            booking.setTaxiPrice(BigDecimal.ZERO);
         }
 
+        BigDecimal totalPrice = booking.getFlightPrice()
+                .add(booking.getHotelPrice())
+                .add(booking.getTaxiPrice());
         booking.setTotalPrice(totalPrice);
     }
 }

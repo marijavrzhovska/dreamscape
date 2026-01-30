@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonFormat;
 import jakarta.persistence.*;
 import lombok.Data;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
@@ -100,7 +101,7 @@ public class Flight {
     private Double liveSpeedVertical;
     private Boolean liveIsGround;
 
-    private Float basePrice;
+    private BigDecimal basePrice;
     private Integer availableSeats;
     private String imageUrl;
 
