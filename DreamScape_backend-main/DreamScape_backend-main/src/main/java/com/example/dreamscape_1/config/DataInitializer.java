@@ -1,9 +1,8 @@
 package com.example.dreamscape_1.config;
 
-import com.example.dreamscape_1.models.Hotel;
-import com.example.dreamscape_1.models.Taxi;
-import com.example.dreamscape_1.repository.HotelRepository;
-import com.example.dreamscape_1.repository.TaxiRepository;
+import com.example.dreamscape_1.models.*;
+import com.example.dreamscape_1.repository.*;
+import com.example.dreamscape_1.service.HotelService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -11,6 +10,8 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 
 @Component
 public class DataInitializer implements CommandLineRunner {
@@ -22,6 +23,15 @@ public class DataInitializer implements CommandLineRunner {
 
     @Autowired
     private TaxiRepository taxiRepository;
+
+    @Autowired
+    private FlightRepository flightRepository;
+
+    @Autowired
+    private AirlineRepository airlineRepository;
+
+    @Autowired
+    private AirportRepository airportRepository;
 
     @Override
     public void run(String... args) throws Exception {
@@ -35,6 +45,12 @@ public class DataInitializer implements CommandLineRunner {
             seedTaxis();
         } else {
             logger.info("Taxis already exist, skipping seed data");
+        }
+
+        if(flightRepository.count() == 0) {
+            seedFlightsAndInfrastructure();
+        } else {
+            logger.info("Flight already exist, skipping seed data");
         }
     }
 
@@ -131,6 +147,40 @@ public class DataInitializer implements CommandLineRunner {
 
         logger.info("Seeded {} taxis", taxis.length);
     }
+    private void seedFlightsAndInfrastructure() {
+        logger.info("Seeding Airlines, Airports and Flights...");
+
+        // Use a method that checks the DB before saving
+        Airline tk = findOrCreateAirline("TK", "THY", "Turkish Airlines", "Turkey");
+        Airline lh = findOrCreateAirline("LH", "DLH", "Lufthansa", "Germany");
+
+        Airport ist = findOrCreateAirport("IST", "LTFM", "Istanbul Airport", "Istanbul", "Turkey", "Europe/Istanbul", 41.275, 28.751);
+        Airport fra = findOrCreateAirport("FRA", "EDDF", "Frankfurt Airport", "Frankfurt", "Germany", "Europe/Berlin", 50.037, 8.562);
+        Airport jfk = findOrCreateAirport("JFK", "KJFK", "John F. Kennedy International", "New York", "USA", "America/New_York", 40.641, -73.778);
+
+        // Now create flights using the managed entities above
+        Flight f1 = createFlight("TK1507", "1507", tk, ist, fra, LocalDate.now().plusDays(1), 10, 13, BigDecimal.valueOf(250.00), 150);
+        Flight f2 = createFlight("LH400", "400", lh, fra, jfk, LocalDate.now().plusDays(2), 14, 17, BigDecimal.valueOf(650.00), 220);
+
+        flightRepository.save(f1);
+        flightRepository.save(f2);
+    }
+
+    private Airline findOrCreateAirline(String iata, String icao, String name, String country) {
+        return airlineRepository.findByIataCode(iata)
+                .orElseGet(() -> airlineRepository.save(new Airline(iata, icao, name)));
+    }
+
+    private Airport findOrCreateAirport(String iata, String icao, String name, String city, String country, String tz, Double lat, Double lon) {
+        return airportRepository.findByIataCode(iata)
+                .orElseGet(() -> {
+                    Airport a = new Airport(iata, icao, name, city, country, tz);
+                    a.setLatitude(lat);
+                    a.setLongitude(lon);
+                    return airportRepository.save(a);
+                });
+    }
+
 
     private Hotel createHotel(String name, String city, String country, String address,
                               Integer stars, BigDecimal price, String description,
@@ -150,4 +200,17 @@ public class DataInitializer implements CommandLineRunner {
         taxi.setPrice(price);
         return taxi;
     }
+
+
+    private Flight createFlight(String iata, String number, Airline airline, Airport dep, Airport arr,
+                                LocalDate date, int depHour, int arrHour, BigDecimal price, Integer seats) {
+        Flight flight = new Flight(iata, airline, dep, arr, date, FlightStatus.ACTIVE);
+        flight.setFlightNumber(number);
+        flight.setDepartureScheduled(date.atTime(depHour, 0));
+        flight.setArrivalScheduled(date.atTime(arrHour, 0));
+        flight.setBasePrice(price);
+        flight.setAvailableSeats(seats);
+        return flight;
+    }
+
 }

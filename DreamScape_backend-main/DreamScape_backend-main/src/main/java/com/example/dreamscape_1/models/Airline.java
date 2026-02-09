@@ -30,4 +30,5 @@ public class Airline {
         this.icaoCode = icaoCode;
         this.name = name;
     }
+
 }

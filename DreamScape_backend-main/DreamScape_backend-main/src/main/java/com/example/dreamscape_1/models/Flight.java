@@ -31,12 +31,12 @@ public class Flight {
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private FlightStatus flightStatus;
-
-    @ManyToOne(fetch = FetchType.EAGER, cascade = {CascadeType.PERSIST, CascadeType.MERGE})
+    //CascadeType.PERSIST,
+    @ManyToOne(fetch = FetchType.EAGER, cascade = {CascadeType.MERGE})
     @JoinColumn(name = "airline_id")
     private Airline airline;
-
-    @ManyToOne(fetch = FetchType.EAGER, cascade = {CascadeType.PERSIST, CascadeType.MERGE})
+    //CascadeType.PERSIST,
+    @ManyToOne(fetch = FetchType.EAGER, cascade = {CascadeType.MERGE})
     @JoinColumn(name = "departure_airport_id")
     private Airport departureAirport;
 
@@ -59,8 +59,8 @@ public class Flight {
 
     @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss")
     private LocalDateTime departureActualRunway;
-
-    @ManyToOne(fetch = FetchType.EAGER, cascade = {CascadeType.PERSIST, CascadeType.MERGE})
+    //CascadeType.PERSIST,
+    @ManyToOne(fetch = FetchType.EAGER, cascade = {CascadeType.MERGE})
     @JoinColumn(name = "arrival_airport_id")
     private Airport arrivalAirport;
 

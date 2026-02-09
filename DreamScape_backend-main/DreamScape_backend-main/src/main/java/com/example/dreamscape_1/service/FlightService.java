@@ -33,6 +33,7 @@ public class FlightService {
 
     @Autowired
     private AirportInfoService airportInfoService;
+    @Autowired
     private AviationStackAirportService  aviationStackAirportService;
     private static final Logger logger = LoggerFactory.getLogger(FlightService.class);
 
