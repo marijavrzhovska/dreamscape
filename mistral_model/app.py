@@ -14,10 +14,11 @@ def chat():
         "prompt": user_prompt,
         "stream": False,
         "options": {
+            "num_ctx": 8192,
             "temperature": 0.0,       
             "top_p": 0.0,             
             "seed": 42,                
-            "num_predict": 250        
+            "num_predict": 500        
         }
     }
     

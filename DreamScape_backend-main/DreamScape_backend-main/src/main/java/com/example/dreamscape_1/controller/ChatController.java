@@ -46,9 +46,9 @@ public class ChatController {
             userMessage = body.get("Message");
         }
 
-        List<Flight> flights = flightRepository.findTopCheapFlights(PageRequest.of(0, 10));
-        List<Hotel> hotels = hotelRepository.findTopCheapHotels(PageRequest.of(0, 10));
-        List<Taxi> taxis = taxiRepository.findTopCheapTaxis(PageRequest.of(0, 10));
+        List<Flight> flights = flightRepository.findTopCheapFlights(PageRequest.of(0, 45));
+        List<Hotel> hotels = hotelRepository.findTopCheapHotels(PageRequest.of(0, 45));
+        List<Taxi> taxis = taxiRepository.findTopCheapTaxis(PageRequest.of(0, 45));
 
         ObjectMapper mapper = new ObjectMapper();
         mapper.registerModule(new com.fasterxml.jackson.datatype.jsr310.JavaTimeModule());
