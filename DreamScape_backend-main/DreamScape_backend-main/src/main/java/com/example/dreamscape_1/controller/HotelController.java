@@ -23,10 +23,6 @@ public class HotelController {
     @Autowired
     private HotelService hotelService;
 
-    /**
-     * Земи сите хотели
-     * GET /api/hotels
-     */
     @GetMapping
     @Operation(summary = "Get all hotels", description = "Get all hotels")
     public ResponseEntity<List<HotelResponseDto>> getAllHotels() {
@@ -35,10 +31,6 @@ public class HotelController {
         return ResponseEntity.ok(hotels);
     }
 
-    /**
-     * Земи хотел по ID
-     * GET /api/hotels/{id}
-     */
     @GetMapping("/{id}")
     @Operation(summary = "Get hotel by ID", description = "Get hotel details by ID")
     public ResponseEntity<HotelResponseDto> getHotelById(@PathVariable Long id) {
@@ -47,10 +39,6 @@ public class HotelController {
         return ResponseEntity.ok(hotel);
     }
 
-    /**
-     * Земи хотели по град
-     * GET /api/hotels/city/{city}
-     */
     @GetMapping("/city/{city}")
     @Operation(summary = "Get hotels by city", description = "Get all hotels in a city")
     public ResponseEntity<List<HotelResponseDto>> getHotelsByCity(@PathVariable String city) {

@@ -23,10 +23,6 @@ public class TaxiController {
     @Autowired
     private TaxiService taxiService;
 
-    /**
-     * Земи сите такси
-     * GET /api/taxis
-     */
     @GetMapping
     @Operation(summary = "Get all taxis", description = "Get all available taxis")
     public ResponseEntity<List<TaxiResponseDto>> getAllTaxis() {
@@ -35,10 +31,6 @@ public class TaxiController {
         return ResponseEntity.ok(taxis);
     }
 
-    /**
-     * Земи такси по ID
-     * GET /api/taxis/{id}
-     */
     @GetMapping("/{id}")
     @Operation(summary = "Get taxi by ID", description = "Get taxi details by ID")
     public ResponseEntity<TaxiResponseDto> getTaxiById(@PathVariable Long id) {
@@ -47,10 +39,6 @@ public class TaxiController {
         return ResponseEntity.ok(taxi);
     }
 
-    /**
-     * Земи најевтини такси
-     * GET /api/taxis/cheapest
-     */
     @GetMapping("/cheapest")
     @Operation(summary = "Get cheapest taxis", description = "Get taxis sorted by price (cheapest first)")
     public ResponseEntity<List<TaxiResponseDto>> getCheapestTaxis() {

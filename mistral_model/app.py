@@ -1,22 +1,35 @@
 from flask import Flask, request, jsonify
-from llama_cpp import Llama
+import requests
 
 app = Flask(__name__)
 
-llm = Llama(
-    model_path="C:/Users/marij/models/mistral-7b-instruct-v0.2.Q5_K_S.gguf",
-    n_ctx=4096,
-    n_batch=256)
+OLLAMA_URL = "http://localhost:11434/api/generate"
 
 @app.post("/chat")
 def chat():
-    prompt = request.json["prompt"]
-    response = llm.create_completion(
-        prompt=prompt,
-        max_tokens=150
-    )
-    return jsonify({"response": response["choices"][0]["text"]})
+    user_prompt = request.json.get("prompt", "")
+    
+    payload = {
+        "model": "moj-mistral",
+        "prompt": user_prompt,
+        "stream": False,
+        "options": {
+            "temperature": 0.0,       
+            "top_p": 0.0,             
+            "seed": 42,                
+            "num_predict": 250        
+        }
+    }
+    
+    try:
+        response = requests.post(OLLAMA_URL, json=payload)
+        response_data = response.json()
+        
+        answer = response_data.get("response", "")
+        
+        return jsonify({"response": answer.strip()})
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
 
 if __name__ == "__main__":
     app.run(port=5001)
-    

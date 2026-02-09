@@ -16,20 +16,20 @@ public class Flight {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false)
+    @Column(nullable = true)
     private String flightNumber;
 
-    @Column(nullable = false)
+    @Column(nullable = true)
     private String flightIata;
 
     private String flightIcao;
 
     @JsonFormat(pattern = "yyyy-MM-dd")
-    @Column(nullable = false)
+    @Column(nullable = true)
     private LocalDate flightDate;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
+    @Column(nullable = true)
     private FlightStatus flightStatus;
     //CascadeType.PERSIST,
     @ManyToOne(fetch = FetchType.EAGER, cascade = {CascadeType.MERGE})

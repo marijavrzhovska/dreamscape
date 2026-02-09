@@ -28,10 +28,6 @@ public class FlightController {
     @Autowired
     private FlightService flightService;
 
-    /**
-     * Пребарај летови
-     * GET /api/flights/search?departureIata=SKP&arrivalIata=VIE&flightDate=2024-02-15
-     */
     @GetMapping("/search")
     @Operation(summary = "Search flights", description = "Search flights by departure, arrival, and date")
     public ResponseEntity<List<FlightResponseDto>> searchFlights(
@@ -59,10 +55,6 @@ public class FlightController {
         return ResponseEntity.ok(flights);
     }
 
-    /**
-     * Синхронизирај летови од AviationStack API
-     * POST /api/flights/sync?departureIata=SKP&arrivalIata=VIE&flightDate=2024-02-15
-     */
     @PostMapping("/sync")
     @Operation(summary = "Sync flights from API", description = "Fetch and sync flights from AviationStack API")
     public ResponseEntity<String> syncFlights(
@@ -78,10 +70,6 @@ public class FlightController {
         return ResponseEntity.ok("Flights synced successfully");
     }
 
-    /**
-     * Земи сите летови од базата
-     * GET /api/flights
-     */
     @GetMapping
     @Operation(summary = "Get all flights", description = "Get all flights from database")
     public ResponseEntity<List<FlightResponseDto>> getAllFlights() {
@@ -90,10 +78,6 @@ public class FlightController {
         return ResponseEntity.ok(flights);
     }
 
-    /**
-     * Земи лет по ID
-     * GET /api/flights/{id}
-     */
     @GetMapping("/{id}")
     @Operation(summary = "Get flight by ID", description = "Get flight details by ID")
     public ResponseEntity<FlightResponseDto> getFlightById(@PathVariable Long id) {
@@ -102,10 +86,6 @@ public class FlightController {
         return ResponseEntity.ok(flight);
     }
 
-    /**
-     * Земи летови по статус
-     * GET /api/flights/status/{status}
-     */
     @GetMapping("/status/{status}")
     @Operation(summary = "Get flights by status", description = "Get flights by flight status")
     public ResponseEntity<List<FlightResponseDto>> getFlightsByStatus(
@@ -117,10 +97,6 @@ public class FlightController {
         return ResponseEntity.ok(flights);
     }
 
-    /**
-     * Земи активни летови (во воздух)
-     * GET /api/flights/active
-     */
     @GetMapping("/active")
     @Operation(summary = "Get active flights", description = "Get flights currently in the air")
     public ResponseEntity<List<FlightResponseDto>> getActiveFlights() {
@@ -129,10 +105,6 @@ public class FlightController {
         return ResponseEntity.ok(flights);
     }
 
-    /**
-     * Земи најевтини летови за рута
-     * GET /api/flights/cheapest?departureIata=SKP&arrivalIata=VIE&limit=10
-     */
     @GetMapping("/cheapest")
     @Operation(summary = "Get cheapest flights", description = "Get cheapest flights for a route")
     public ResponseEntity<List<FlightResponseDto>> getCheapestFlights(
@@ -163,10 +135,6 @@ public class FlightController {
         return ResponseEntity.ok(flight);
     }
 
-    /**
-     * Избриши стари летови
-     * DELETE /api/flights/old?beforeDate=2024-01-01
-     */
     @DeleteMapping("/old")
     @Operation(summary = "Delete old flights", description = "Delete flights older than specified date")
     public ResponseEntity<String> deleteOldFlights(

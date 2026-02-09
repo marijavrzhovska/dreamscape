@@ -70,6 +70,10 @@ public class DataInitializer implements CommandLineRunner {
                         BigDecimal.valueOf(220.00), "Beachfront resort with amazing views",
                         "WiFi, Pool, Beach Access, Restaurant, Spa", 4.7),
 
+                createHotel("Barcelona Beach Resort 2", "Barcelona", "Spain", "78 Passeig Marítim", 5,
+                        BigDecimal.valueOf(120.00), "Beachfront resort with amazing views",
+                        "WiFi, Pool, Beach Access, Restaurant, Spa", 4.7),
+
                 createHotel("London Bridge Inn", "London", "UK", "12 Tower Bridge Road", 3,
                         BigDecimal.valueOf(120.00), "Cozy hotel near Tower Bridge",
                         "WiFi, Breakfast, 24h Reception", 4.2),
@@ -111,34 +115,34 @@ public class DataInitializer implements CommandLineRunner {
 
         Taxi[] taxis = {
                 createTaxi("Uber", "Standard", BigDecimal.valueOf(25.00), 4,
-                        "Comfortable standard ride", 4.6),
+                        "Comfortable standard ride", "1h"),
 
                 createTaxi("Uber", "Premium", BigDecimal.valueOf(45.00), 4,
-                        "Luxury sedan experience", 4.8),
+                        "Luxury sedan experience", "30min"),
 
                 createTaxi("Uber", "XL", BigDecimal.valueOf(55.00), 6,
-                        "Spacious SUV for groups", 4.7),
+                        "Spacious SUV for groups", "32min"),
 
                 createTaxi("Bolt", "Economy", BigDecimal.valueOf(20.00), 4,
-                        "Budget-friendly option", 4.4),
+                        "Budget-friendly option", "40min"),
 
                 createTaxi("Bolt", "Comfort", BigDecimal.valueOf(35.00), 4,
-                        "More spacious vehicles", 4.5),
+                        "More spacious vehicles", "35"),
 
                 createTaxi("Local Taxi", "Standard", BigDecimal.valueOf(30.00), 4,
-                        "Licensed local taxi service", 4.3),
+                        "Licensed local taxi service", "1hour20min"),
 
                 createTaxi("Local Taxi", "Van", BigDecimal.valueOf(60.00), 8,
-                        "Large van for groups or luggage", 4.4),
+                        "Large van for groups or luggage", "55min"),
 
                 createTaxi("FreeNow", "Green", BigDecimal.valueOf(28.00), 4,
-                        "Eco-friendly hybrid vehicles", 4.6),
+                        "Eco-friendly hybrid vehicles", "35min"),
 
                 createTaxi("Private Transfer", "Luxury", BigDecimal.valueOf(80.00), 4,
-                        "Premium chauffeur service", 4.9),
+                        "Premium chauffeur service", "20min"),
 
                 createTaxi("Shared Shuttle", "Shared", BigDecimal.valueOf(15.00), 12,
-                        "Shared airport shuttle service", 4.1)
+                        "Shared airport shuttle service", "75min")
         };
 
         for (Taxi taxi : taxis) {
@@ -193,11 +197,12 @@ public class DataInitializer implements CommandLineRunner {
     }
 
     private Taxi createTaxi(String provider, String type, BigDecimal price,
-                            Integer capacity, String description, Double rating) {
+                            Integer capacity, String description, String estimatedTime) {
         Taxi taxi = new Taxi();
         taxi.setProvider(provider);
         taxi.setType(type);
         taxi.setPrice(price);
+        taxi.setEstimatedTime(estimatedTime);
         return taxi;
     }
 

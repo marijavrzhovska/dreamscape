@@ -5,6 +5,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
+import org.springframework.data.domain.Pageable;
 
 import java.util.List;
 
@@ -14,6 +15,9 @@ public interface HotelRepository extends JpaRepository<Hotel, Long> {
     List<Hotel> findByCityContainingIgnoreCase(String city);
 
     List<Hotel> findByNameContainingIgnoreCase(String name);
+
+    @Query("SELECT h FROM Hotel h ORDER BY h.pricePerNight ASC")
+    List<Hotel> findTopCheapHotels(Pageable pageable);
 
     @Query("SELECT h FROM Hotel h WHERE h.pricePerNight BETWEEN :minPrice AND :maxPrice")
     List<Hotel> findByPriceRange(@Param("minPrice") Float minPrice,

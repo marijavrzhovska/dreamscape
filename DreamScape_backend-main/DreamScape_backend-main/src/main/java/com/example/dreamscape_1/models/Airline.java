@@ -11,10 +11,10 @@ public class Airline {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(unique = true, nullable = true, length = 2)
+    @Column(unique = false, nullable = true, length = 2)
     private String iataCode;
 
-    @Column(unique = true, length = 3)
+    @Column(unique = false, length = 3)
     private String icaoCode;
 
     @Column(nullable = true)

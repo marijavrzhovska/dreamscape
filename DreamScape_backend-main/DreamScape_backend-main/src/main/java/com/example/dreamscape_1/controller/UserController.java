@@ -26,10 +26,6 @@ public class UserController {
     @Autowired
     private UserService userService;
 
-    /**
-     * Регистрирај нов корисник
-     * POST /api/users/register
-     */
     @PostMapping("/register")
     @Operation(summary = "Register user", description = "Register a new user")
     public ResponseEntity<UserResponseDto> registerUser(
@@ -40,10 +36,6 @@ public class UserController {
         return ResponseEntity.status(HttpStatus.CREATED).body(user);
     }
 
-    /**
-     * Земи корисник по ID
-     * GET /api/users/{id}
-     */
     @GetMapping("/{id}")
     @Operation(summary = "Get user by ID", description = "Get user details by ID")
     public ResponseEntity<UserResponseDto> getUserById(@PathVariable Long id) {
@@ -52,10 +44,6 @@ public class UserController {
         return ResponseEntity.ok(user);
     }
 
-    /**
-     * Земи корисник по email
-     * GET /api/users/email/{email}
-     */
     @GetMapping("/email/{email}")
     @Operation(summary = "Get user by email", description = "Get user by email address")
     public ResponseEntity<UserResponseDto> getUserByEmail(@PathVariable String email) {
@@ -64,10 +52,6 @@ public class UserController {
         return ResponseEntity.ok(user);
     }
 
-    /**
-     * Земи сите корисници
-     * GET /api/users
-     */
     @GetMapping
     @Operation(summary = "Get all users", description = "Get all users")
     public ResponseEntity<List<UserResponseDto>> getAllUsers() {
@@ -76,10 +60,6 @@ public class UserController {
         return ResponseEntity.ok(users);
     }
 
-    /**
-     * Деактивирај корисник
-     * DELETE /api/users/{id}
-     */
     @DeleteMapping("/{id}")
     @Operation(summary = "Deactivate user", description = "Deactivate a user account")
     public ResponseEntity<String> deactivateUser(@PathVariable Long id) {

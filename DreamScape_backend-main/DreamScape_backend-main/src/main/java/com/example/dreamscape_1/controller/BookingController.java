@@ -27,10 +27,6 @@ public class BookingController {
     @Autowired
     private BookingService bookingService;
 
-    /**
-     * Креирај нова резервација
-     * POST /api/bookings
-     */
     @PostMapping
     @Operation(summary = "Create booking", description = "Create a new booking")
     public ResponseEntity<BookingResponseDto> createBooking(
@@ -44,10 +40,6 @@ public class BookingController {
         return ResponseEntity.status(HttpStatus.CREATED).body(booking);
     }
 
-    /**
-     * Земи резервација по ID
-     * GET /api/bookings/{id}
-     */
     @GetMapping("/{id}")
     @Operation(summary = "Get booking by ID", description = "Get booking details by ID")
     public ResponseEntity<BookingResponseDto> getBookingById(@PathVariable Long id) {
@@ -56,10 +48,6 @@ public class BookingController {
         return ResponseEntity.ok(booking);
     }
 
-    /**
-     * Земи резервација по референтен број
-     * GET /api/bookings/reference/{reference}
-     */
     @GetMapping("/reference/{reference}")
     @Operation(summary = "Get booking by reference", description = "Get booking by reference number")
     public ResponseEntity<BookingResponseDto> getBookingByReference(@PathVariable String reference) {
@@ -68,10 +56,6 @@ public class BookingController {
         return ResponseEntity.ok(booking);
     }
 
-    /**
-     * Земи резервации за корисник
-     * GET /api/bookings/user/{userId}
-     */
     @GetMapping("/user/{userId}")
     @Operation(summary = "Get bookings by user", description = "Get all bookings for a user")
     public ResponseEntity<List<BookingResponseDto>> getBookingsByUser(@PathVariable Long userId) {
@@ -80,10 +64,6 @@ public class BookingController {
         return ResponseEntity.ok(bookings);
     }
 
-    /**
-     * Земи сите резервации
-     * GET /api/bookings
-     */
     @GetMapping
     @Operation(summary = "Get all bookings", description = "Get all bookings")
     public ResponseEntity<List<BookingResponseDto>> getAllBookings() {
@@ -92,10 +72,6 @@ public class BookingController {
         return ResponseEntity.ok(bookings);
     }
 
-    /**
-     * Земи резервации по статус
-     * GET /api/bookings/status/{status}
-     */
     @GetMapping("/status/{status}")
     @Operation(summary = "Get bookings by status", description = "Get bookings by status")
     public ResponseEntity<List<BookingResponseDto>> getBookingsByStatus(@PathVariable String status) {
@@ -105,10 +81,6 @@ public class BookingController {
         return ResponseEntity.ok(bookings);
     }
 
-    /**
-     * Потврди резервација
-     * PUT /api/bookings/{id}/confirm
-     */
     @PutMapping("/{id}/confirm")
     @Operation(summary = "Confirm booking", description = "Confirm a pending booking")
     public ResponseEntity<BookingResponseDto> confirmBooking(@PathVariable Long id) {
@@ -117,10 +89,6 @@ public class BookingController {
         return ResponseEntity.ok(booking);
     }
 
-    /**
-     * Откажи резервација
-     * PUT /api/bookings/{id}/cancel
-     */
     @PutMapping("/{id}/cancel")
     @Operation(summary = "Cancel booking", description = "Cancel a booking")
     public ResponseEntity<BookingResponseDto> cancelBooking(@PathVariable Long id) {
@@ -129,10 +97,6 @@ public class BookingController {
         return ResponseEntity.ok(booking);
     }
 
-    /**
-     * Пребарај резервации
-     * GET /api/bookings/search?q=DSC-12345
-     */
     @GetMapping("/search")
     @Operation(summary = "Search bookings", description = "Search bookings by reference, user name, or email")
     public ResponseEntity<List<BookingResponseDto>> searchBookings(
