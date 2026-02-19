@@ -11,7 +11,7 @@ public class Airport {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
     //change to true
-    @Column(unique = false, nullable = true, length = 3)
+    @Column(unique = true, nullable = false, length = 3)
     private String iataCode;
     //change to true
     @Column(unique = false, length = 4)

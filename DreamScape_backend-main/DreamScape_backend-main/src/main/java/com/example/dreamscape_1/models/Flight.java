@@ -31,10 +31,12 @@ public class Flight {
     @Enumerated(EnumType.STRING)
     @Column(nullable = true)
     private FlightStatus flightStatus;
+
     //CascadeType.PERSIST,
     @ManyToOne(fetch = FetchType.EAGER, cascade = {CascadeType.MERGE})
     @JoinColumn(name = "airline_id")
     private Airline airline;
+
     //CascadeType.PERSIST,
     @ManyToOne(fetch = FetchType.EAGER, cascade = {CascadeType.MERGE})
     @JoinColumn(name = "departure_airport_id")
@@ -59,6 +61,7 @@ public class Flight {
 
     @JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss")
     private LocalDateTime departureActualRunway;
+
     //CascadeType.PERSIST,
     @ManyToOne(fetch = FetchType.EAGER, cascade = {CascadeType.MERGE})
     @JoinColumn(name = "arrival_airport_id")
@@ -111,18 +114,22 @@ public class Flight {
     private LocalDateTime lastSyncedAt;
 
     public Flight() {
-        this.apiSource = "aviationstack";
     }
 
     public Flight(String flightIata, Airline airline, Airport departureAirport,
-                  Airport arrivalAirport, LocalDate flightDate, FlightStatus status) {
+                  Airport arrivalAirport, LocalDate flightDate, FlightStatus status, String apiSource) {
         this.flightIata = flightIata;
         this.airline = airline;
         this.departureAirport = departureAirport;
         this.arrivalAirport = arrivalAirport;
         this.flightDate = flightDate;
         this.flightStatus = status;
-        this.apiSource = "aviationstack";
+        this.apiSource = apiSource; // динамички
+        this.lastSyncedAt = LocalDateTime.now();
+    }
+
+    public void markAsSynced(String apiSource) {
+        this.apiSource = apiSource;
         this.lastSyncedAt = LocalDateTime.now();
     }
 }

@@ -9,10 +9,7 @@ import com.example.dreamscape_1.models.Taxi;
 import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.PageRequest;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.client.RestTemplate;
 
 import org.springframework.data.domain.Pageable;
@@ -20,6 +17,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+@CrossOrigin(origins = "*")
 @RestController
 @RequestMapping("/api/chat")
 public class ChatController {
@@ -38,7 +36,7 @@ public class ChatController {
         this.airportRepository = airportRepository;
     }
 
-    @Operation(summary = "Ask Mistral model a question")
+    @Operation(summary = "Ask Groq model a question")
     @PostMapping
     public Map<String, String> chat(@RequestBody Map<String, String> body) throws JsonProcessingException {
         String userMessage = body.get("message");
@@ -46,9 +44,9 @@ public class ChatController {
             userMessage = body.get("Message");
         }
 
-        List<Flight> flights = flightRepository.findTopCheapFlights(PageRequest.of(0, 45));
-        List<Hotel> hotels = hotelRepository.findTopCheapHotels(PageRequest.of(0, 45));
-        List<Taxi> taxis = taxiRepository.findTopCheapTaxis(PageRequest.of(0, 45));
+        List<Flight> flights = flightRepository.findTopCheapFlights(PageRequest.of(0, 30));
+        List<Hotel> hotels = hotelRepository.findTopCheapHotels(PageRequest.of(0, 40));
+        List<Taxi> taxis = taxiRepository.findTopCheapTaxis(PageRequest.of(0, 20));
 
         ObjectMapper mapper = new ObjectMapper();
         mapper.registerModule(new com.fasterxml.jackson.datatype.jsr310.JavaTimeModule());
@@ -89,14 +87,11 @@ public class ChatController {
                 }).toList()
         );
 
-        String prompt = "[INST] Use the provided context to answer the user's question. If the answer is not in the context, say you don't know.\n\n" +
-                "<context>\n" +
-                "HOTELS: " + hotelsJson + "\n" +
-                "FLIGHTS: " + flightsJson + "\n" +
-                "TAXIS: " + taxisJson + "\n" +
-                "</context>\n\n" +
-                "<question>\n" + userMessage + "\n" +
-                "</question> [/INST]";
+        String prompt = "Here is the current availability from our database. Use this to help the user:\n\n" +
+                "### AVAILABLE HOTELS ###\n" + hotelsJson + "\n\n" +
+                "### AVAILABLE FLIGHTS ###\n" + flightsJson + "\n\n" +
+                "### AVAILABLE TAXIS ###\n" + taxisJson + "\n\n" +
+                "USER QUESTION: " + userMessage;
 
         RestTemplate restTemplate = new RestTemplate();
         Map<String, String> requestToPython = new HashMap<>();

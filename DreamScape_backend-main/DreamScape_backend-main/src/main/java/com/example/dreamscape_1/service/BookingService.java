@@ -5,12 +5,20 @@ import com.example.dreamscape_1.dto.response.BookingResponseDto;
 import com.example.dreamscape_1.mapper.BookingMapper;
 import com.example.dreamscape_1.models.*;
 import com.example.dreamscape_1.repository.*;
+import com.itextpdf.kernel.pdf.PdfDocument;
+import com.itextpdf.kernel.pdf.PdfWriter;
+import com.itextpdf.layout.Document;
+import com.itextpdf.layout.element.Paragraph;
+import com.itextpdf.layout.element.Table;
+import com.itextpdf.layout.properties.UnitValue;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.io.ByteArrayOutputStream;
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -133,5 +141,53 @@ public class BookingService {
         return bookingRepository.searchBookings(search).stream()
                 .map(bookingMapper::toResponseDto)
                 .collect(Collectors.toList());
+    }
+
+    public byte[] generateBookingPdf(BookingResponseDto booking) {
+        try (ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+
+            PdfWriter writer = new PdfWriter(out);
+            PdfDocument pdf = new PdfDocument(writer);
+            Document document = new Document(pdf);
+
+            document.add(new Paragraph("DREAMSCAPE TRAVEL - RECEIPT")
+                    .setFontSize(20)
+                    .setBold()
+                    .setFontColor(com.itextpdf.kernel.colors.ColorConstants.BLUE));
+
+            document.add(new Paragraph("Booking Reference: " + booking.getBookingReference())
+                    .setItalic());
+
+            document.add(new Paragraph("\n"));
+            Table table = new Table(UnitValue.createPercentArray(new float[]{1, 2}));
+            table.setWidth(UnitValue.createPercentValue(100));
+
+            table.addCell("Customer:");
+            table.addCell(String.valueOf(booking.getUserFullName()));
+
+            table.addCell("Flight price:");
+            table.addCell(String.valueOf(booking.getFlightPrice()));
+
+            table.addCell("Status:");
+            table.addCell(booking.getStatus().toString());
+
+            table.addCell("Tickets:");
+            table.addCell("Seniors: " + booking.getSeniorCount() +
+                    ", Adults: " + booking.getAdultCount() +
+                    ", Children: " + booking.getChildCount());
+
+            table.addCell("Full price: ");
+            table.addCell(String.valueOf(booking.getTotalPrice()));
+
+            document.add(table);
+
+            document.add(new Paragraph("\nThank you for choosing DreamScape!"));
+            document.close();
+
+            return out.toByteArray();
+        } catch (Exception e) {
+            logger.error("Error generating iText PDF", e);
+            throw new RuntimeException("Failed to generate PDF", e);
+        }
     }
 }

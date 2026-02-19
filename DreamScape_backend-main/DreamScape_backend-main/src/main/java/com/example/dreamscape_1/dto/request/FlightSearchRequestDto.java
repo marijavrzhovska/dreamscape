@@ -16,7 +16,7 @@ public class FlightSearchRequestDto {
     private Integer offset;
 
     public FlightSearchRequestDto() {
-        this.limit = 100;
+        this.limit = 50;
         this.offset = 0;
     }
 }

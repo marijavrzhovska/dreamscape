@@ -10,7 +10,9 @@ import jakarta.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -105,5 +107,19 @@ public class BookingController {
         logger.info("Searching bookings: {}", search);
         List<BookingResponseDto> bookings = bookingService.searchBookings(search);
         return ResponseEntity.ok(bookings);
+    }
+
+    @GetMapping("/{id}/download")
+    public ResponseEntity<byte[]> downloadBookingPdf(@PathVariable Long id) {
+        logger.info("Downloading PDF for booking id: {}", id);
+
+        BookingResponseDto booking = bookingService.getBookingById(id);
+        byte[] pdfBytes = bookingService.generateBookingPdf(booking);
+
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=\"Booking_" + booking.getBookingReference() + ".pdf\"")
+                .contentType(MediaType.APPLICATION_PDF)
+                .contentLength(pdfBytes.length)
+                .body(pdfBytes);
     }
 }

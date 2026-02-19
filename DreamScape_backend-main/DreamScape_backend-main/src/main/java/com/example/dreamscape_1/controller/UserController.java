@@ -1,5 +1,6 @@
 package com.example.dreamscape_1.controller;
 
+import com.example.dreamscape_1.auth.dto.LoginRequest;
 import com.example.dreamscape_1.dto.request.UserRegistrationDto;
 import com.example.dreamscape_1.dto.response.UserResponseDto;
 import com.example.dreamscape_1.service.UserService;
@@ -41,6 +42,11 @@ public class UserController {
     public ResponseEntity<UserResponseDto> getUserById(@PathVariable Long id) {
         logger.info("Getting user by id: {}", id);
         UserResponseDto user = userService.getUserById(id);
+        return ResponseEntity.ok(user);
+    }
+    @PostMapping("/login")
+    public ResponseEntity<UserResponseDto> loginUser(@RequestBody LoginRequest loginRequest) {
+        UserResponseDto user = userService.loginUser(loginRequest.getEmail(), loginRequest.getPassword());
         return ResponseEntity.ok(user);
     }
 

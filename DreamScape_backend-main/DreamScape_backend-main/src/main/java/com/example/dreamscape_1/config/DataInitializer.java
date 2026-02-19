@@ -12,7 +12,9 @@ import org.springframework.stereotype.Component;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
 
 @Component
@@ -55,19 +57,64 @@ public class DataInitializer implements CommandLineRunner {
 //            logger.info("Flight already exist, skipping seed data");
 //        }
         if (hotelRepository.count() < 10) {
-            seedManyHotels(200);
+            seedManyHotels(50);
         }
 
         if (taxiRepository.count() < 10) {
-            seedManyTaxis(200);
+            seedManyTaxis(50);
         }
     }
     private void seedManyHotels(int count) {
         logger.info("Generating {} hotels...", count);
 
-        List<String> cities = List.of("Istanbul", "Barcelona", "Athens", "Rome", "Paris", "Berlin", "London", "Amsterdam", "Lisbon", "Prague");
+        // Американски градови (IATA коментари)
+        List<String> cities = List.of(
+                "Atlanta",      // ATL
+                "Los Angeles",  // LAX
+                "Chicago",      // ORD
+                "Dallas",       // DFW
+                "Denver",       // DEN
+                "New York",     // JFK / LGA
+                "San Francisco",// SFO
+                "Las Vegas",    // LAS
+                "Seattle",      // SEA
+                "Miami",        // MIA
+                "Phoenix",      // PHX
+                "Houston",      // IAH
+                "Boston",       // BOS
+                "Minneapolis",  // MSP
+                "Detroit",      // DTW
+                "Fort Lauderdale", // FLL
+                "Philadelphia", // PHL
+                "Baltimore",    // BWI
+                "Salt Lake City", // SLC
+                "Orlando"       // MCO
+        );
+
         List<String> prefixes = List.of("Grand", "Royal", "Boutique", "Palace", "Central", "Elite", "Luxury", "Comfort", "Golden", "Skyline");
         List<String> suffixes = List.of("Hotel", "Resort", "Inn", "Suites", "Garden", "Plaza", "Palms", "Residence");
+
+        Map<String, String> cityImages = new HashMap<>();
+        cityImages.put("Atlanta", "https://upload.wikimedia.org/wikipedia/commons/d/dd/DSC33127%2C_Bellagio_Hotel_and_Casino%2C_Las_Vegas%2C_Nevada%2C_USA_%2814157567431%29.jpg");
+        cityImages.put("Los Angeles", "https://upload.wikimedia.org/wikipedia/commons/a/aa/USA-San_Jose-De_Anza_Hotel-5.jpg");
+        cityImages.put("Chicago", "https://upload.wikimedia.org/wikipedia/commons/1/14/Miami_Beach%2C_Florida%2C_USA_%2840611804413%29.jpg");
+        cityImages.put("Dallas", "https://upload.wikimedia.org/wikipedia/commons/f/f3/USA-San_Jose-Sainte_Claire_Hotel-4.jpg");
+        cityImages.put("Denver", "https://upload.wikimedia.org/wikipedia/commons/e/eb/Hotel_Diamond%2C_Chico%2C_CA_USA_-_panoramio_%28cropped%29.jpg");
+        cityImages.put("New York", "https://upload.wikimedia.org/wikipedia/commons/6/6e/USA-San_Jose-De_Anza_Hotel-4.jpg");
+        cityImages.put("San Francisco", "https://upload.wikimedia.org/wikipedia/commons/e/e2/USA-San_Jose-Montgomery_Hotel-2.jpg");
+        cityImages.put("Las Vegas", "https://upload.wikimedia.org/wikipedia/commons/5/55/USA-San_Jose-De_Anza_Hotel-2.jpg");
+        cityImages.put("Seattle", "https://upload.wikimedia.org/wikipedia/commons/f/fc/Miami_Beach%2C_Florida%2C_USA_%2833585473188%29.jpg");
+        cityImages.put("Miami", "https://upload.wikimedia.org/wikipedia/commons/8/81/USA-St._Helena-Hotel_St._Helena.jpg");
+        cityImages.put("Phoenix", "https://upload.wikimedia.org/wikipedia/commons/1/12/USA-San_Jose-Hotel_Metropole-3.jpg");
+        cityImages.put("Houston", "https://upload.wikimedia.org/wikipedia/commons/5/59/Facade_of_St._James_Hotel_-_Selma_-_Alabama_-_USA_%2834306135511%29.jpg");
+        cityImages.put("Boston", "https://upload.wikimedia.org/wikipedia/commons/c/cc/China_%26_the_USA_flags_at_Peace_Hotel%2C_Shanghai_%282024%29_-_img_01.jpg");
+        cityImages.put("Minneapolis", "https://upload.wikimedia.org/wikipedia/commons/6/6a/San_Diego_%28California%2C_USA%29%2C_Embarcadero_--_2012_--_5444.jpg");
+        cityImages.put("Detroit", "https://upload.wikimedia.org/wikipedia/commons/9/94/Amboy_%28California%2C_USA%29_--_2012_--_5703.jpg");
+        cityImages.put("Fort Lauderdale", "https://upload.wikimedia.org/wikipedia/commons/d/dd/Las_Vegas_%28Nevada%2C_USA%29%2C_The_Strip_--_2012_--_6215.jpg");
+        cityImages.put("Philadelphia", "https://upload.wikimedia.org/wikipedia/commons/5/58/Los_Angeles_%28California%2C_USA%29%2C_Westin_Bonaventure_Hotel_--_2012_--_5255.jpg");
+        cityImages.put("Baltimore", "https://upload.wikimedia.org/wikipedia/commons/2/2a/USA_Los-Angeles_Ambassador-Hotel.jpg");
+        cityImages.put("Salt Lake City", "https://upload.wikimedia.org/wikipedia/commons/a/a1/USA_-_Miami_Beach%2C_Greenview_Hotel_-_panoramio.jpg");
+        cityImages.put("Orlando", "https://upload.wikimedia.org/wikipedia/commons/0/01/Las_Vegas%2C_Platinum_Hotel_01.jpg");
 
         Random random = new Random();
 
@@ -77,21 +124,23 @@ public class DataInitializer implements CommandLineRunner {
                     suffixes.get(random.nextInt(suffixes.size())) + " " + city + " " + (i + 1);
 
             BigDecimal price = BigDecimal.valueOf(60 + (random.nextDouble() * 400)).setScale(2, BigDecimal.ROUND_HALF_UP);
+            int rooms = random.nextInt(3, 6); // 3-5 stars
+            double rating = 3.5 + (random.nextDouble() * 1.5);
 
-            hotelRepository.save(createHotel(
+            String imageUrl = cityImages.getOrDefault(city, "https://upload.wikimedia.org/wikipedia/commons/6/6e/Atlanta_skyline_morning.jpg");
+
+            hotelRepository.save(new Hotel(
+                    null,
                     name,
-                    city,
-                    "Country",
-                    "Street Address " + i,
-                    random.nextInt(3, 6),
                     price,
-                    "Automatically generated description for " + name,
-                    "WiFi, Breakfast, Parking",
-                    3.5 + (random.nextDouble() * 1.5)
+                    city,
+                    imageUrl
             ));
         }
-        logger.info("Successfully seeded 200 hotels.");
+        logger.info("Successfully seeded {} hotels.", count);
     }
+
+
 
     private void seedManyTaxis(int count) {
         logger.info("Generating {} taxis...", count);
@@ -99,25 +148,40 @@ public class DataInitializer implements CommandLineRunner {
         List<String> providers = List.of("Uber", "Bolt", "Yellow Cab", "BiTaksi", "FreeNow", "Lyft", "Local Express");
         List<String> types = List.of("Standard", "Premium", "XL", "Economy", "Electric", "Van");
 
+        // Мапа за слики по тип на такси
+        Map<String, String> typeImages = new HashMap<>();
+        typeImages.put("Standard", "https://upload.wikimedia.org/wikipedia/commons/6/6b/Ford_C-Max_Hybrid_%28NYC_Taxi%29_%2814883376377%29.jpg");
+        typeImages.put("Premium", "https://upload.wikimedia.org/wikipedia/commons/3/35/%28USA-New_York%29_NYC_Medallion_Cab_Toyota_RAV4_NY-Taxi-Y202490C_2024-06-15.jpg");
+        typeImages.put("XL", "https://upload.wikimedia.org/wikipedia/commons/4/4e/%28USA-New_York%29_NYC_Medallion_Cab_Toyota_Camry_NY-Taxi-8C59B_2024-06-14.jpg");
+        typeImages.put("Economy", "https://upload.wikimedia.org/wikipedia/commons/3/32/Manhattan%2C_New_York_-_USA_%286911906576%29.jpg");
+        typeImages.put("Electric", "https://upload.wikimedia.org/wikipedia/commons/5/53/Hyundai_Ioniq_Electric_AE_EV_FL_taxi_%283%29.jpg");
+        typeImages.put("Van", "https://upload.wikimedia.org/wikipedia/commons/f/f6/%28USA-New_York%29_NYC_Medallion_Cab_Toyota_Sienna_NY-Taxi-Y100406C_2024-06-14.jpg");
+
         Random random = new Random();
 
         for (int i = 0; i < count; i++) {
             String provider = providers.get(random.nextInt(providers.size()));
             String type = types.get(random.nextInt(types.size()));
-            BigDecimal price = BigDecimal.valueOf(10 + (random.nextDouble() * 90)).setScale(2, BigDecimal.ROUND_HALF_UP);
-            int minutes = random.nextInt(5, 60);
+            BigDecimal price = BigDecimal.valueOf(10 + (random.nextDouble() * 90))
+                    .setScale(2, BigDecimal.ROUND_HALF_UP);
+            int etaMinutes = random.nextInt(5, 60);
 
-            taxiRepository.save(createTaxi(
+            String imageUrl = typeImages.getOrDefault(type,
+                    "https://example.com/images/default_taxi.jpg");
+
+            taxiRepository.save(new Taxi(
+                    null,
                     provider,
                     type,
                     price,
-                    random.nextInt(4, 9),
-                    "Fast and reliable " + type + " ride by " + provider,
-                    minutes + " min"
+                    imageUrl,
+                    etaMinutes + " min"
             ));
         }
-        logger.info("Successfully seeded 200 taxis.");
+
+        logger.info("Successfully seeded {} taxis.", count);
     }
+
 
 //    private void seedHotels() {
 //        logger.info("Seeding hotels...");
@@ -279,7 +343,7 @@ public class DataInitializer implements CommandLineRunner {
 
     private Flight createFlight(String iata, String number, Airline airline, Airport dep, Airport arr,
                                 LocalDate date, int depHour, int arrHour, BigDecimal price, Integer seats) {
-        Flight flight = new Flight(iata, airline, dep, arr, date, FlightStatus.ACTIVE);
+        Flight flight = new Flight(iata, airline, dep, arr, date, FlightStatus.ACTIVE, "airlabs"); // додадено apiSource
         flight.setFlightNumber(number);
         flight.setDepartureScheduled(date.atTime(depHour, 0));
         flight.setArrivalScheduled(date.atTime(arrHour, 0));

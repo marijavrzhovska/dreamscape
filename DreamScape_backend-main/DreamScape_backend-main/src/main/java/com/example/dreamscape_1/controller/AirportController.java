@@ -12,10 +12,10 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+@CrossOrigin(origins = {"*", "*"})
 @RestController
 @RequestMapping("/api/airports")
 @Tag(name = "Airports", description = "Airport management API")
-@CrossOrigin(origins = "*")
 public class AirportController {
 
     private static final Logger logger = LoggerFactory.getLogger(AirportController.class);
