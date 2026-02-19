@@ -1,7 +1,7 @@
-#DreamScape
+# DreamScape
 
 DreamScape is a comprehensive flight booking and management system specifically designed for the United States domestic travel market. The application provides an end-to-end solution for travelers, allowing them to search for flights, manage accommodations, and handle transportation logistics through a centralized digital platform.
-####Core Functionality
+#### Core Functionality
 
     Real-time Aviation Data: The platform integrates the AirLabs API to fetch accurate, up-to-date information regarding flight schedules, airline details, and airport coordinates across the United States.
 
@@ -11,7 +11,7 @@ DreamScape is a comprehensive flight booking and management system specifically 
 
     Automated Documentation: Upon successful transaction, the system generates a formal PDF receipt, ensuring users have immediate access to their booking confirmation.
 
-####Technical Architecture
+#### Technical Architecture
 
 The system is built upon a modern technological stack designed for scalability and performance:
 
